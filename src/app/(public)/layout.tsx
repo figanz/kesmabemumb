@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 const nav = [
@@ -7,7 +8,7 @@ const nav = [
   { href: "/event", label: "Info Event" },
 ];
 
-export default function PublicLayout({ children }: LayoutProps<"/">) {
+export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="border-b border-rule bg-surface-card">
