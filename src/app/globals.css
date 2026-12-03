@@ -1,48 +1,162 @@
 @import "tailwindcss";
 
 /*
-  Token dasar. Nilai warna final dikunci di Tahap 2 sesuai arah visual
-  (docs/DESIGN-DIRECTION.md). Nama token tidak berubah antar arah.
+  Arah visual: "Surat Mahasiswa" (Lo-Fi) — DESIGN-DIRECTION.md §2.
+  Token dikunci di sini. Jangan menambah warna/font di luar daftar ini.
 */
 @theme {
-  --font-serif: "Times New Roman", Times, serif;
+  /* Tipografi — tiga suara, semuanya font sistem (nol biaya muat) */
+  --font-display: "Times New Roman", Times, serif;
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "Courier New", Courier, monospace;
 
-  --color-surface: #f7f7f8;
-  --color-surface-card: #ffffff;
+  /* Kertas & tinta */
+  --color-surface: #ede4cf;
+  --color-surface-alt: #e8e0c0;
+  --color-surface-card: #f4eddd;
   --color-ink: #14110c;
   --color-ink-soft: #4a443a;
-  --color-rule: #d8d3c8;
-  --color-accent: #1f3fe0;
-  --color-stamp: #e8452c;
+  --color-rule: #b9ad92;
+
+  /* Tinta cetak */
+  --color-riso-red: #e8452c;
+  --color-riso-blue: #1f3fe0;
+
+  /* Status */
   --color-ok: #2f6b2f;
   --color-warn: #8a5a00;
+
+  /* Radius: hampir kotak. 999px hanya untuk badge stempel (dipakai eksplisit). */
+  --radius-card: 2px;
+  --radius-field: 2px;
 }
 
+/*
+  Gaya dasar memakai :where() supaya spesifisitasnya nol.
+  Dengan begitu utility Tailwind (mis. text-surface) selalu menang,
+  apa pun urutan cascade-nya.
+*/
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
+/* Fokus terlihat di semua elemen interaktif */
+:where(:focus-visible) {
+  outline: 2px solid var(--color-riso-blue);
   outline-offset: 2px;
 }
 
+/* Tautan Arah A: mewarisi warna induk, garis bawah tipis */
+:where(a) {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Judul: serif, rapat seperti kepala surat */
+:where(h1, h2, h3) {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Angka statistik & kode tiket: mono tabular, tidak bergeser saat berubah */
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* Label meta: mono kecil, uppercase, renggang */
+.meta-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Garis ganda seperti kop surat */
+.rule-double {
+  border-top: 3px double var(--color-rule);
+}
+
+/* Garis formulir */
+.rule-thin {
+  border-top: 1px solid var(--color-rule);
+}
+
+/*
+  Tekstur halftone — HANYA untuk foto/poster, tidak pernah untuk teks.
+  Dipakai lewat class .halftone pada elemen gambar.
+*/
+.halftone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--color-ink) 0.5px, transparent 0.6px);
+  background-size: 4px 4px;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+
+/* Selotip kertas — dipakai pada kartu pengumuman beranda */
+.tape {
+  position: absolute;
+  width: 64px;
+  height: 20px;
+  background: color-mix(in srgb, var(--color-surface-card) 70%, #ffffff 30%);
+  border: 1px solid var(--color-rule);
+  opacity: 0.9;
+}
+
+/* Bayangan keras — tidak ada blur di Arah A */
+.shadow-hard {
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+
+/* Gerak: cepat & mekanis. Tidak ada easing lambat 500ms. */
+.transition-riso {
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Misregistrasi riso — hanya pada kartu pendek, bukan teks panjang */
+@media (hover: hover) {
+  .misregister:hover .misregister-target {
+    text-shadow:
+      2px 0 var(--color-riso-red),
+      -2px 0 var(--color-riso-blue);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    transform: none !important;
+  }
+  .misregister:hover .misregister-target {
+    text-shadow: none;
   }
 }
